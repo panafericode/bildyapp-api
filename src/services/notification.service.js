@@ -1,0 +1,21 @@
+import { EventEmitter } from "node:events";
+
+class NotificationService extends EventEmitter {}
+
+export const notificationService = new NotificationService();
+
+notificationService.on("user:registered", (payload) => {
+  console.log("[event] user:registered", payload);
+});
+
+notificationService.on("user:verified", (payload) => {
+  console.log("[event] user:verified", payload);
+});
+
+notificationService.on("user:invited", (payload) => {
+  console.log("[event] user:invited", payload);
+});
+
+notificationService.on("user:deleted", (payload) => {
+  console.log("[event] user:deleted", payload);
+});
