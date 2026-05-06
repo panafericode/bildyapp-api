@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
+import { createServer } from "node:http";
 import { app } from "./app.js";
 import { config } from "./config/index.js";
+import { initSocket } from "./services/socket.service.js";
 
 const bootstrap = async () => {
   if (!config.mongoUri) {
@@ -8,7 +10,10 @@ const bootstrap = async () => {
   }
 
   await mongoose.connect(config.mongoUri);
-  app.listen(config.port, () => {
+  const httpServer = createServer(app);
+  initSocket(httpServer);
+
+  httpServer.listen(config.port, () => {
     console.log(`BildyApp API listening on port ${config.port}`);
   });
 };

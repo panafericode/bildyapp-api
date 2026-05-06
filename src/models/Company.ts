@@ -1,8 +1,24 @@
-import mongoose from "mongoose";
+import mongoose, { Schema, type Types } from "mongoose";
 
-const companySchema = new mongoose.Schema(
+export interface ICompany {
+  owner?: Types.ObjectId;
+  name: string;
+  cif: string;
+  address: {
+    street: string;
+    number: string;
+    postal: string;
+    city: string;
+    province: string;
+  };
+  logo: string;
+  isFreelance: boolean;
+  deleted: boolean;
+}
+
+const companySchema = new Schema<ICompany>(
   {
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    owner: { type: Schema.Types.ObjectId, ref: "User" },
     name: { type: String, required: true, trim: true },
     cif: { type: String, required: true, trim: true },
     address: {
@@ -21,4 +37,4 @@ const companySchema = new mongoose.Schema(
 
 companySchema.index({ cif: 1 }, { unique: true });
 
-export const Company = mongoose.model("Company", companySchema);
+export const Company = mongoose.model<ICompany>("Company", companySchema);

@@ -1,24 +1,30 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { type JwtPayload, type Secret, type SignOptions } from "jsonwebtoken";
+import type { NextFunction, Request, Response } from "express";
 import { config } from "../config/index.js";
 import { Company } from "../models/Company.js";
 import { User } from "../models/User.js";
+import type { IUserDocument } from "../models/User.js";
+import { mailService } from "../services/mail.service.js";
 import { notificationService } from "../services/notification.service.js";
 import { AppError } from "../utils/AppError.js";
 
-const buildAccessToken = (user) =>
-  jwt.sign({ sub: user._id.toString(), role: user.role }, config.jwtAccessSecret, {
-    expiresIn: config.jwtAccessExpires
-  });
+const accessSignOptions: SignOptions = {
+  expiresIn: config.jwtAccessExpires as SignOptions["expiresIn"]
+};
+const refreshSignOptions: SignOptions = {
+  expiresIn: config.jwtRefreshExpires as SignOptions["expiresIn"]
+};
 
-const buildRefreshToken = (user) =>
-  jwt.sign({ sub: user._id.toString(), type: "refresh" }, config.jwtRefreshSecret, {
-    expiresIn: config.jwtRefreshExpires
-  });
+const buildAccessToken = (user: IUserDocument) =>
+  jwt.sign({ sub: user._id.toString(), role: user.role }, config.jwtAccessSecret as Secret, accessSignOptions);
 
-export const registerUser = async (req, res, next) => {
+const buildRefreshToken = (user: IUserDocument) =>
+  jwt.sign({ sub: user._id.toString(), type: "refresh" }, config.jwtRefreshSecret as Secret, refreshSignOptions);
+
+export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body as { email: string; password: string };
     const existing = await User.findOne({ email, deleted: false });
     if (existing) {
       return next(AppError.conflict("Email already registered"));
@@ -39,6 +45,7 @@ export const registerUser = async (req, res, next) => {
     const refreshToken = buildRefreshToken(user);
     user.refreshToken = refreshToken;
     await user.save();
+    await mailService.sendVerificationCode({ to: user.email, code: verificationCode });
 
     notificationService.emit("user:registered", { userId: user._id, email: user.email });
 
@@ -60,10 +67,13 @@ export const registerUser = async (req, res, next) => {
   }
 };
 
-export const validateUserEmail = async (req, res, next) => {
+export const validateUserEmail = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { code } = req.body;
+    const { code } = req.body as { code: string };
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
 
     if (user.verificationAttempts <= 0) {
       return next(AppError.tooManyRequests("Verification attempts exhausted"));
@@ -90,9 +100,9 @@ export const validateUserEmail = async (req, res, next) => {
   }
 };
 
-export const loginUser = async (req, res, next) => {
+export const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body as { email: string; password: string };
     const user = await User.findOne({ email, deleted: false });
     if (!user) {
       return next(AppError.unauthorized("Invalid credentials"));
@@ -126,9 +136,12 @@ export const loginUser = async (req, res, next) => {
   }
 };
 
-export const updatePersonalData = async (req, res, next) => {
+export const updatePersonalData = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
     user.name = req.body.name;
     user.lastName = req.body.lastName;
     user.nif = req.body.nif;
@@ -143,11 +156,19 @@ export const updatePersonalData = async (req, res, next) => {
   }
 };
 
-export const upsertCompany = async (req, res, next) => {
+export const upsertCompany = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
-    const { isFreelance } = req.body;
-    let companyData;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
+    const { isFreelance } = req.body as { isFreelance: boolean };
+    let companyData: {
+      name?: string;
+      cif?: string;
+      address?: typeof user.address;
+      isFreelance?: boolean;
+    };
 
     if (isFreelance) {
       companyData = {
@@ -189,9 +210,12 @@ export const upsertCompany = async (req, res, next) => {
   }
 };
 
-export const uploadCompanyLogo = async (req, res, next) => {
+export const uploadCompanyLogo = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
     if (!user.company) {
       return next(AppError.badRequest("User does not have an associated company"));
     }
@@ -214,24 +238,27 @@ export const uploadCompanyLogo = async (req, res, next) => {
   }
 };
 
-export const getMe = async (req, res, next) => {
+export const getMe = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await User.findById(req.user._id).populate("company");
+    const user = await User.findById(req.user?._id).populate("company");
     return res.json({ ok: true, data: user });
   } catch (error) {
     return next(error);
   }
 };
 
-export const refreshSession = async (req, res, next) => {
+type RefreshPayload = JwtPayload & { type?: string };
+
+export const refreshSession = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { refreshToken } = req.body;
-    const payload = jwt.verify(refreshToken, config.jwtRefreshSecret);
+    const { refreshToken } = req.body as { refreshToken: string };
+    const payload = jwt.verify(refreshToken, config.jwtRefreshSecret) as RefreshPayload;
     if (payload.type !== "refresh") {
       return next(AppError.unauthorized("Invalid refresh token"));
     }
 
-    const user = await User.findById(payload.sub);
+    const userId = typeof payload.sub === "string" ? payload.sub : String(payload.sub);
+    const user = await User.findById(userId);
     if (!user || user.deleted) {
       return next(AppError.unauthorized("Invalid refresh token"));
     }
@@ -247,9 +274,12 @@ export const refreshSession = async (req, res, next) => {
   }
 };
 
-export const logoutUser = async (req, res, next) => {
+export const logoutUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
     user.refreshToken = "";
     await user.save();
     return res.json({ ok: true, message: "Logout successful" });
@@ -258,9 +288,12 @@ export const logoutUser = async (req, res, next) => {
   }
 };
 
-export const deleteUser = async (req, res, next) => {
+export const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
     const isSoft = req.query.soft === "true";
 
     if (isSoft) {
@@ -277,10 +310,16 @@ export const deleteUser = async (req, res, next) => {
   }
 };
 
-export const changePassword = async (req, res, next) => {
+export const changePassword = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { currentPassword, newPassword } = req.body;
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword: string;
+      newPassword: string;
+    };
     const user = req.user;
+    if (!user) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
 
     const isValid = await bcrypt.compare(currentPassword, user.password);
     if (!isValid) {
@@ -295,14 +334,23 @@ export const changePassword = async (req, res, next) => {
   }
 };
 
-export const inviteUser = async (req, res, next) => {
+export const inviteUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const inviter = req.user;
+    if (!inviter) {
+      return next(AppError.unauthorized("Authentication required"));
+    }
     if (!inviter.company) {
       return next(AppError.badRequest("Admin user must belong to a company"));
     }
 
-    const { email, password, name, lastName, nif } = req.body;
+    const { email, password, name, lastName, nif } = req.body as {
+      email: string;
+      password: string;
+      name: string;
+      lastName: string;
+      nif: string;
+    };
     const existing = await User.findOne({ email, deleted: false });
     if (existing) {
       return next(AppError.conflict("Email already registered"));
@@ -331,6 +379,19 @@ export const inviteUser = async (req, res, next) => {
     });
 
     return res.status(201).json({ ok: true, data: user });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const sendTestEmail = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    await mailService.sendTestEmail();
+    return res.json({
+      ok: true,
+      message: "Test email sent successfully",
+      data: { to: config.gmailTo }
+    });
   } catch (error) {
     return next(error);
   }

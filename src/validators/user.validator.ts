@@ -37,7 +37,6 @@ export const companySchema = z
     address: addressSchema.optional()
   })
   .superRefine((data, ctx) => {
-    // For non-freelance onboarding, company data must be explicitly provided.
     if (!data.isFreelance) {
       if (!data.name) {
         ctx.addIssue({

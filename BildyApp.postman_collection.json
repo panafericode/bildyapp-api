@@ -1,434 +1,388 @@
 {
   "info": {
-    "name": "BildyApp User API",
-    "_postman_id": "6b4c0ed5-1d2f-4fd6-9b9a-9f6d9e7e3c10",
-    "description": "Collection for BildyApp user management endpoints.",
+    "name": "BildyApp API",
+    "_postman_id": "2d6545e3-7f62-45e5-8ee2-c64f65b8910e",
+    "description": "Complete collection for BildyApp endpoints (user, client, project, deliverynote, and test endpoints).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Register",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "register"
-          ]
-        }
-      },
-      "event": [
+      "name": "User",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const json = pm.response.json();",
-              "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
-              "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Validate Email",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/user/register"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"code\": \"123456\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/validation",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "validation"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Login",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "login"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const json = pm.response.json();",
-              "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
-              "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Update Personal Data",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Fernando\",\n  \"lastName\": \"Alonso\",\n  \"nif\": \"12345678A\",\n  \"address\": {\n    \"street\": \"Gran Via\",\n    \"number\": \"1\",\n    \"postal\": \"28013\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  }\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "register"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Upsert Company",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"isFreelance\": false,\n  \"name\": \"Bildy SL\",\n  \"cif\": \"B12345678\",\n  \"address\": {\n    \"street\": \"Calle Mayor\",\n    \"number\": \"10\",\n    \"postal\": \"28001\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  }\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/company",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "company"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Upload Company Logo",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "body": {
-          "mode": "formdata",
-          "formdata": [
+          "event": [
             {
-              "key": "logo",
-              "type": "file",
-              "src": ""
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);"
+                ]
+              }
             }
           ]
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/logo",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "logo"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Get Me",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/user",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Refresh Session",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/refresh",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "refresh"
-          ]
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const json = pm.response.json();",
-              "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);"
-            ]
+          "name": "Validate Email",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"123456\"\n}" },
+            "url": "{{baseUrl}}/api/user/validation"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/user/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Personal Data",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fernando\",\n  \"lastName\": \"Alonso\",\n  \"nif\": \"12345678A\",\n  \"address\": {\n    \"street\": \"Gran Via\",\n    \"number\": \"1\",\n    \"postal\": \"28013\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/user/register"
+          }
+        },
+        {
+          "name": "Upsert Company",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isFreelance\": false,\n  \"name\": \"Bildy SL\",\n  \"cif\": \"B12345678\",\n  \"address\": {\n    \"street\": \"Calle Mayor\",\n    \"number\": \"10\",\n    \"postal\": \"28001\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/user/company"
+          }
+        },
+        {
+          "name": "Upload Company Logo",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "logo", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/user/logo"
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/user"
+          }
+        },
+        {
+          "name": "Refresh Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/api/user/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/user/logout"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{userPassword}}\",\n  \"newPassword\": \"Password1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/user/password"
+          }
+        },
+        {
+          "name": "Invite User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"guest@example.com\",\n  \"password\": \"Password123\",\n  \"name\": \"Guest\",\n  \"lastName\": \"User\",\n  \"nif\": \"87654321B\"\n}"
+            },
+            "url": "{{baseUrl}}/api/user/invite"
+          }
+        },
+        {
+          "name": "Test Email (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/user/test-email"
+          }
+        },
+        {
+          "name": "Delete User (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/user?soft=true"
+          }
+        },
+        {
+          "name": "Delete User (Hard)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/user"
           }
         }
       ]
     },
     {
-      "name": "Logout",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/user/logout",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "logout"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Change Password",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+      "name": "Client",
+      "item": [
+        {
+          "name": "Create Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ACME Construcciones\",\n  \"cif\": \"B12345678\",\n  \"email\": \"info@acme.com\",\n  \"phone\": \"900111222\",\n  \"address\": {\n    \"street\": \"Serrano\",\n    \"number\": \"30\",\n    \"postal\": \"28001\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/client"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"currentPassword\": \"{{userPassword}}\",\n  \"newPassword\": \"Password1234\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/password",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "password"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Invite User",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"guest@example.com\",\n  \"password\": \"Password123\",\n  \"name\": \"Guest\",\n  \"lastName\": \"User\",\n  \"nif\": \"87654321B\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/user/invite",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user",
-            "invite"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Delete User (Soft)",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/user?soft=true",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user"
-          ],
-          "query": [
+          "event": [
             {
-              "key": "soft",
-              "value": "true"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?._id) pm.collectionVariables.set('clientId', json.data._id);"
+                ]
+              }
             }
           ]
-        }
-      }
+        },
+        { "name": "List Clients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/client?page=1&limit=10&name=ACME&sort=-createdAt" } },
+        { "name": "Get Client By Id", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/client/{{clientId}}" } },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"900999888\"\n}" },
+            "url": "{{baseUrl}}/api/client/{{clientId}}"
+          }
+        },
+        { "name": "Archive Client", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/client/{{clientId}}?soft=true" } },
+        { "name": "List Archived Clients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/client/archived" } },
+        { "name": "Restore Client", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/client/{{clientId}}/restore" } }
+      ]
     },
     {
-      "name": "Delete User (Hard)",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/user",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "user"
+      "name": "Project",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client\": \"{{clientId}}\",\n  \"name\": \"Office Renovation\",\n  \"projectCode\": \"OFI-2026-001\",\n  \"address\": {\n    \"street\": \"Alcala\",\n    \"number\": \"45\",\n    \"postal\": \"28014\",\n    \"city\": \"Madrid\",\n    \"province\": \"Madrid\"\n  },\n  \"email\": \"pm@acme.com\",\n  \"notes\": \"Phase 1\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/project"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?._id) pm.collectionVariables.set('projectId', json.data._id);"
+                ]
+              }
+            }
           ]
+        },
+        { "name": "List Projects", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/project?page=1&limit=10&client={{clientId}}&name=Office&active=true&sort=-createdAt" } },
+        { "name": "Get Project By Id", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/project/{{projectId}}" } },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Updated note\",\n  \"active\": false\n}" },
+            "url": "{{baseUrl}}/api/project/{{projectId}}"
+          }
+        },
+        { "name": "Archive Project", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/project/{{projectId}}?soft=true" } },
+        { "name": "List Archived Projects", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/project/archived" } },
+        { "name": "Restore Project", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/project/{{projectId}}/restore" } }
+      ]
+    },
+    {
+      "name": "DeliveryNote",
+      "item": [
+        {
+          "name": "Create DeliveryNote (Hours)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project\": \"{{projectId}}\",\n  \"format\": \"hours\",\n  \"description\": \"Electrical work\",\n  \"workDate\": \"2026-05-06T09:00:00.000Z\",\n  \"hours\": 8,\n  \"workers\": [\n    { \"name\": \"Worker 1\", \"hours\": 4 },\n    { \"name\": \"Worker 2\", \"hours\": 4 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/deliverynote"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?._id) pm.collectionVariables.set('deliveryNoteId', json.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        { "name": "List DeliveryNotes", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/deliverynote?page=1&limit=10&project={{projectId}}&client={{clientId}}&format=hours&signed=false&sort=-workDate" } },
+        { "name": "Get DeliveryNote By Id", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/deliverynote/{{deliveryNoteId}}" } },
+        {
+          "name": "Sign DeliveryNote",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signatureData\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7Z0WQAAAAASUVORK5CYII=\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deliverynote/{{deliveryNoteId}}/sign"
+          }
+        },
+        { "name": "Download DeliveryNote PDF", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/deliverynote/pdf/{{deliveryNoteId}}" } },
+        { "name": "Delete DeliveryNote", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/deliverynote/{{deliveryNoteId}}" } }
+      ]
+    },
+    {
+      "name": "Test Endpoints",
+      "item": [
+        {
+          "name": "Trigger Error (5xx -> Slack)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/trigger_error"
+          }
         }
-      }
+      ]
     }
   ],
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3000"
-    },
-    {
-      "key": "userEmail",
-      "value": "test@example.com"
-    },
-    {
-      "key": "userPassword",
-      "value": "Password123"
-    },
-    {
-      "key": "accessToken",
-      "value": ""
-    },
-    {
-      "key": "refreshToken",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "userEmail", "value": "test@example.com" },
+    { "key": "userPassword", "value": "Password123" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "clientId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "deliveryNoteId", "value": "" }
   ]
 }

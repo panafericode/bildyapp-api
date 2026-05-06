@@ -1,6 +1,30 @@
-import mongoose from "mongoose";
+import mongoose, { Schema, type HydratedDocument, type Types } from "mongoose";
 
-const userSchema = new mongoose.Schema(
+export interface IUser {
+  email: string;
+  password: string;
+  name: string;
+  lastName: string;
+  nif: string;
+  role: "admin" | "guest";
+  status: "pending" | "verified";
+  verificationCode: string;
+  verificationAttempts: number;
+  company: Types.ObjectId | null;
+  address: {
+    street: string;
+    number: string;
+    postal: string;
+    city: string;
+    province: string;
+  };
+  refreshToken: string;
+  deleted: boolean;
+}
+
+export type IUserDocument = HydratedDocument<IUser>;
+
+const userSchema = new Schema<IUser>(
   {
     email: { type: String, required: true, unique: true, trim: true },
     password: { type: String, required: true },
@@ -11,7 +35,7 @@ const userSchema = new mongoose.Schema(
     status: { type: String, enum: ["pending", "verified"], default: "pending" },
     verificationCode: { type: String, default: "" },
     verificationAttempts: { type: Number, default: 3 },
-    company: { type: mongoose.Schema.Types.ObjectId, ref: "Company", default: null },
+    company: { type: Schema.Types.ObjectId, ref: "Company", default: null },
     address: {
       street: { type: String, trim: true, default: "" },
       number: { type: String, trim: true, default: "" },
@@ -29,13 +53,12 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.virtual("fullName").get(function fullName() {
+userSchema.virtual("fullName").get(function fullName(this: IUserDocument) {
   return `${this.name || ""} ${this.lastName || ""}`.trim();
 });
 
-userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ company: 1 });
 userSchema.index({ status: 1 });
 userSchema.index({ role: 1 });
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model<IUser>("User", userSchema);

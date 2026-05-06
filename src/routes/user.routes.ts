@@ -8,6 +8,7 @@ import {
   logoutUser,
   refreshSession,
   registerUser,
+  sendTestEmail,
   updatePersonalData,
   uploadCompanyLogo,
   upsertCompany,
@@ -41,5 +42,6 @@ router.post("/logout", authMiddleware, logoutUser);
 router.delete("/", authMiddleware, deleteUser);
 router.put("/password", authMiddleware, validate(passwordSchema), changePassword);
 router.post("/invite", authMiddleware, authorize("admin"), validate(inviteSchema), inviteUser);
+router.post("/test-email", authMiddleware, authorize("admin"), sendTestEmail);
 
 export default router;
